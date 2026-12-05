@@ -31,6 +31,19 @@ function checkEntry(text: string): void {
   if (text.includes("\n") || text.includes("\r")) {
     fail("entry must be a single line");
   }
+  // The entry must be plain one-line text: no ASCII control characters
+  // (tab, NUL, bell, ESC, ...) are allowed anywhere in it.
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (code < 0x20 || code === 0x7f) {
+      fail(
+        `entry contains a control character (U+${code
+          .toString(16)
+          .padStart(4, "0")
+          .toUpperCase()})`,
+      );
+    }
+  }
 }
 
 function main(): void {
